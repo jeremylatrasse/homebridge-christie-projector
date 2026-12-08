@@ -1,4 +1,4 @@
-import { PlatformAccessory } from 'homebridge';
+import type { PlatformAccessory } from 'homebridge';
 import { ChristieProjectorPlatform } from './platform';
 import { ChristieClient } from './christieClient';
 export interface InputSourceConfig {

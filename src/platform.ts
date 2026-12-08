@@ -1,11 +1,11 @@
-import {
+import type {
   API,
+  Characteristic,
   DynamicPlatformPlugin,
   Logger,
   PlatformAccessory,
   PlatformConfig,
   Service,
-  Characteristic,
 } from 'homebridge';
 
 import {
@@ -174,6 +174,13 @@ export class ChristieProjectorPlatform implements DynamicPlatformPlugin {
    * Discovers and initializes configured Christie Digital projectors.
    */
   discoverDevices(): void {
+    if (typeof this.api.isHapEnabled === 'function' && !this.api.isHapEnabled()) {
+      this.log.warn(
+        'HAP is disabled on this Homebridge bridge — ChristieProjector publishes HAP Television and Switch accessories and requires HAP to be enabled.',
+      );
+      return;
+    }
+
     const validDevices: ChristieDeviceConfig[] = [];
     const seenEndpoints = new Set<string>();
 

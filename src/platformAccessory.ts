@@ -1,4 +1,4 @@
-import { Service, PlatformAccessory, CharacteristicValue } from 'homebridge';
+import type { CharacteristicValue, PlatformAccessory, Service } from 'homebridge';
 import { ChristieProjectorPlatform } from './platform';
 import { ChristieClient } from './christieClient';
 import { PLUGIN_VERSION } from './settings';

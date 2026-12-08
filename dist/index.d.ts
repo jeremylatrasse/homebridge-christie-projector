@@ -1,4 +1,4 @@
-import { API } from 'homebridge';
+import type { API } from 'homebridge';
 /**
  * Entry point for Homebridge to load the plugin.
  */

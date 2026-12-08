@@ -133,6 +133,10 @@ class ChristieProjectorPlatform {
      * Discovers and initializes configured Christie Digital projectors.
      */
     discoverDevices() {
+        if (typeof this.api.isHapEnabled === 'function' && !this.api.isHapEnabled()) {
+            this.log.warn('HAP is disabled on this Homebridge bridge — ChristieProjector publishes HAP Television and Switch accessories and requires HAP to be enabled.');
+            return;
+        }
         const validDevices = [];
         const seenEndpoints = new Set();
         for (const raw of this.normalizedConfig.devices) {
@@ -218,7 +222,7 @@ class ChristieProjectorPlatform {
             client.start();
             // Publish 1 unified external Television/Projector accessory containing the Projector,
             // named Input Sources, and optional Shutter/Freeze/OSD/PIP/Lens/Pattern switches.
-            const accessory = new this.api.platformAccessory(deviceName, uuid, 31 /* this.api.hap.Categories.TELEVISION */);
+            const accessory = new this.api.platformAccessory(deviceName, uuid, this.api.hap.Categories.TELEVISION);
             new platformAccessory_1.ChristieProjectorAccessory(this, accessory, client, {
                 ...device,
                 name: deviceName,

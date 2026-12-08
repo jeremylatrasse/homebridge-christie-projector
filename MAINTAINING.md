@@ -26,7 +26,7 @@ Homebridge users often install directly from GitHub (`npm install git+https://gi
 1. **Always commit updated `dist/` files** whenever `src/` changes. (`.gitignore` intentionally keeps `dist/` tracked.)
 2. **Keep `"dependencies": {}` empty** in `package.json`. Use Node.js built-ins (`node:net`, `node:dgram`, `node:events`, `node:fs`, `node:path`) and put `@types/node`, `homebridge`, and `typescript` in `devDependencies`.
 3. **Never add `"prepare"` or `"postinstall"` scripts** in `package.json`—they run during `npm install` on target Homebridge hosts and can fail in restricted environments. Use `"prepublishOnly"` instead.
-4. **Keep CommonJS entry export** (`export = init`) in `src/index.ts`, and resolve scoped platform names safely in `src/platform.ts`:
+4. **Keep CommonJS entry export** (`export = init`) in `src/index.ts`, use `import type` for all `'homebridge'` imports (so no runtime `require('homebridge')` is ever emitted against ESM-only Homebridge 2.x), and resolve scoped platform names safely in `src/platform.ts`:
    ```ts
    this.registeredPlatformName = this.config.platform
      ? String(this.config.platform).split('.').pop() || PLATFORM_NAME
@@ -165,7 +165,7 @@ This repository uses local hooks (`pre-commit`, `post-commit`, `pre-push`, insta
 
 ### GitHub Actions & OIDC Release Pipeline (`.github/workflows/bump-version.yml`)
 * On every push to `main` / `master` (except `chore(release):` or `[skip ci]` commits), CI installs dependencies, runs `npm test`, creates/updates the `vX.Y.Z` git tag matching `package.json`, and publishes the new version to npm (skipping publish if that version already exists on npm).
-* Publishing uses **npm Trusted Publishing (OIDC)** via `id-token: write` and Node 24 (`npm >= 11.5.1`), automatically attaching **SLSA provenance attestation** on public repos with no long-lived `NPM_TOKEN` required (or falling back to a GitHub `NPM_TOKEN` secret if explicitly configured).
+* Publishing uses **npm Trusted Publishing (OIDC)** via `id-token: write` and Node 26 (`npm >= 11.5.1`), automatically attaching **SLSA provenance attestation** on public repos with no long-lived `NPM_TOKEN` required (or falling back to a GitHub `NPM_TOKEN` secret if explicitly configured).
 * **One-time npm Trusted Publisher setup** (for a brand-new npm package):
   1. Publish the package manually once (`npm publish --access public`, or a bootstrap `0.0.0-stage`) so npmjs.com exposes **Package Settings → Access → Trusted Publisher**.
   2. Add a **GitHub Actions** Trusted Publisher with owner `jeremylatrasse`, repository `homebridge-christie-projector`, workflow filename `bump-version.yml`, **blank Environment**, and enable **Allow npm publish**.
