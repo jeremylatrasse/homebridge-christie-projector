@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events';
+import { type NetworkInterfaceInfo } from 'node:os';
 export type ChristiePowerStatus = 'OFF' | 'ON' | 'COOLING' | 'WARMING' | 'AUTO_SHUTDOWN' | 'EMERGENCY_SHUTDOWN';
 export interface ChristieClientConfig {
     host: string;
@@ -61,6 +62,35 @@ export interface LoggerLike {
  * - Queries:  `(CMD?)\r\n` or `(CMD+SUB?)\r\n`
  * - Replies:  `(CMD!<value>)` or `(CMD!<value> "<description>")`
  */
+export interface WolTarget {
+    broadcastAddress: string;
+    localAddress?: string;
+    interfaceName?: string;
+}
+export interface SendWakeOnLanOptions {
+    ports?: number[];
+    burstCount?: number;
+    burstIntervalMs?: number;
+    targets?: WolTarget[];
+}
+export interface SendWakeOnLanResult {
+    mac: string;
+    targets: string[];
+    ports: number[];
+    burstCount: number;
+    packetsSent: number;
+    errors: string[];
+}
+/**
+ * Computes the directed IPv4 subnet broadcast address from an interface IP and netmask
+ * (e.g. `172.16.1.24` + `255.255.255.0` -> `172.16.1.255`).
+ */
+export declare function computeIpv4BroadcastAddress(ip: string, netmask: string): string | null;
+/**
+ * Builds an ordered, deduplicated list of Wake-on-LAN broadcast targets across all active
+ * non-internal IPv4 interfaces so WoL works reliably on macOS LaunchDaemons and multi-homed hosts.
+ */
+export declare function resolveWolTargets(targetHost?: string, interfaces?: NodeJS.Dict<NetworkInterfaceInfo[]>): WolTarget[];
 /**
  * Validates that an IPv4 address has exactly 4 octets between 0 and 255.
  * Also permits standard RFC 1123 hostnames (e.g. christie.local).
@@ -293,5 +323,6 @@ export declare class ChristieClient extends EventEmitter {
     querySystemStatus(): void;
     queryProjectorInfo(): void;
     queryErrors(): void;
-    sendWakeOnLan(macAddress: string): Promise<void>;
+    private sendMagicPacketToTarget;
+    sendWakeOnLan(macAddress: string, options?: SendWakeOnLanOptions): Promise<SendWakeOnLanResult>;
 }

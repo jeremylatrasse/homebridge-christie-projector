@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
+import * as dgram from 'node:dgram';
 import { readdirSync, readFileSync } from 'node:fs';
 import * as net from 'node:net';
-import { ChristieClient, validateChristieHost } from './dist/christieClient.js';
+import {
+  ChristieClient,
+  computeIpv4BroadcastAddress,
+  resolveWolTargets,
+  validateChristieHost,
+} from './dist/christieClient.js';
 import { sanitizeHomeKitName, isExplicitlyNamed } from './dist/platformAccessory.js';
 import { CHRISTIE_DEFAULT_PORT, PLATFORM_NAME, PLUGIN_NAME, PLUGIN_VERSION } from './dist/settings.js';
 import { ChristieProjectorPlatform, normalizePlatformConfig } from './dist/platform.js';
@@ -1076,5 +1082,61 @@ console.log('✓ Deferred Power-ON cooldown tests (timer, early PWR!000, PWR+COO
   );
 }
 console.log('✓ Homebridge 2.5.1 & Node 26 compatibility checks passed');
+
+// 17. Subnet-aware Wake-on-LAN target resolution & magic packet burst
+{
+  assert.strictEqual(computeIpv4BroadcastAddress('172.16.1.24', '255.255.255.0'), '172.16.1.255');
+  assert.strictEqual(computeIpv4BroadcastAddress('172.16.1.24', '255.255.252.0'), '172.16.3.255');
+  assert.strictEqual(computeIpv4BroadcastAddress('invalid', '255.255.255.0'), null);
+
+  const mockIfaces = {
+    lo0: [{ address: '127.0.0.1', netmask: '255.0.0.0', family: 'IPv4', internal: true }],
+    en0: [{ address: '172.16.1.24', netmask: '255.255.255.0', family: 'IPv4', internal: false }],
+    en1: [{ address: '10.0.0.5', netmask: '255.255.255.0', family: 'IPv4', internal: false }],
+    utun3: [{ address: '169.254.12.34', netmask: '255.255.0.0', family: 'IPv4', internal: false }],
+  };
+  const wolTargets = resolveWolTargets('172.16.1.247', mockIfaces);
+  assert.deepStrictEqual(
+    wolTargets[0],
+    { broadcastAddress: '172.16.1.255', localAddress: '172.16.1.24', interfaceName: 'en0' },
+    'Same-subnet directed broadcast bound to local NIC must be prioritized first',
+  );
+  assert.ok(
+    wolTargets.some((t) => t.broadcastAddress === '255.255.255.255' && !t.localAddress),
+    'Unbound limited broadcast fallback must be included',
+  );
+  assert.ok(
+    !wolTargets.some((t) => t.localAddress === '127.0.0.1' || t.localAddress === '169.254.12.34'),
+    'Loopback and link-local non-matching interfaces must be excluded',
+  );
+
+  const wolClient = new ChristieClient({ host: '127.0.0.1', mac: '00:11:22:33:44:55' }, mockLog);
+  const receivedWolPackets = [];
+  const mockWolReceiver = dgram.createSocket('udp4');
+  await new Promise((resolve) => mockWolReceiver.bind(0, '127.0.0.1', resolve));
+  const mockWolPort = mockWolReceiver.address().port;
+  mockWolReceiver.on('message', (msg) => receivedWolPackets.push(Buffer.from(msg)));
+
+  try {
+    const wolResult = await wolClient.sendWakeOnLan('00:11:22:33:44:55', {
+      targets: [{ broadcastAddress: '127.0.0.1', localAddress: '127.0.0.1', interfaceName: 'lo0' }],
+      ports: [mockWolPort],
+      burstCount: 3,
+      burstIntervalMs: 10,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.strictEqual(wolResult.packetsSent, 3);
+    assert.strictEqual(receivedWolPackets.length, 3);
+    const expectedMac = Buffer.from('001122334455', 'hex');
+    const expectedPacket = Buffer.concat([Buffer.alloc(6, 0xff), ...Array(16).fill(expectedMac)]);
+    for (const pkt of receivedWolPackets) {
+      assert.deepStrictEqual(pkt, expectedPacket);
+    }
+  } finally {
+    mockWolReceiver.close();
+    wolClient.stop();
+  }
+}
+console.log('✓ Subnet-aware Wake-on-LAN broadcast burst tests passed');
 
 console.log('\n🎉 All Christie Projector plugin tests passed!');

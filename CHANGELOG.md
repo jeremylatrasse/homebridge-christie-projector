@@ -2,6 +2,11 @@
 
 All notable changes to `homebridge-christie-projector` are documented in this file.
 
+## [1.0.13] - 2026-12-09
+
+- **Reliable macOS / Multi-Homed Wake-on-LAN:** Upgraded `sendWakeOnLan()` with `resolveWolTargets()` and `computeIpv4BroadcastAddress()` to send a 3-round magic packet burst across ports `9` and `7` bound to each active IPv4 interface's directed subnet broadcast address (plus limited-broadcast fallbacks).
+- **Graceful Socket Teardown:** Updated `disconnect()` to flush writable sockets with `sock.end()` and an `.unref()`'d 150ms force-destroy timer instead of immediately resetting active connections.
+
 ## [1.0.12] - 2026-12-08
 
 - Added `CHANGELOG.md` and automated GitHub Release notes creation/updates in `.github/workflows/bump-version.yml` so Homebridge UI displays release notes for every version.
