@@ -41,6 +41,46 @@ jobs:
           git tag -f "v${VERSION}"
           git push origin -f "refs/tags/v${VERSION}"
 
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v${VERSION}"
+          NOTES_FILE=$(mktemp)
+
+          node -e '
+            const fs = require("fs");
+            const { execSync } = require("child_process");
+            const ver = process.argv[1];
+            let body = "";
+            if (fs.existsSync("CHANGELOG.md")) {
+              const md = fs.readFileSync("CHANGELOG.md", "utf8");
+              const escaped = ver.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+              const re = new RegExp(`^##\\s+\\[${escaped}\\][^\\n]*\\n([\\s\\S]*?)(?=^##\\s+\\[|$)`, "m");
+              const match = md.match(re);
+              if (match && match[1].trim()) {
+                body = match[1].trim();
+              }
+            }
+            if (!body) {
+              try {
+                const prevTag = execSync("git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true", { encoding: "utf8" }).trim();
+                const range = prevTag ? `${prevTag}..HEAD` : "-n 10";
+                body = execSync(`git log ${range} --pretty=format:"- %s (%h)"`, { encoding: "utf8" }).trim();
+              } catch {
+                body = `Release ${ver}`;
+              }
+            }
+            fs.writeFileSync(process.argv[2], body + "\n", "utf8");
+          ' "$VERSION" "$NOTES_FILE"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file "$NOTES_FILE"
+          else
+            gh release create "$TAG" --title "$TAG" --notes-file "$NOTES_FILE"
+          fi
+
       - name: Publish to npm
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
