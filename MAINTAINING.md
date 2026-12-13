@@ -155,7 +155,7 @@ npm test             # Compiles TypeScript and runs test-christie.mjs
 
 ### Local Git Hooks (`.githooks/` & `.git/hooks/`)
 This repository uses local hooks (`pre-commit`, `post-commit`, `pre-push`, installed via `make hooks`) to keep versions and `dist/` synchronized across npm and Xcode:
-* **`pre-commit`:** Automatically unstages local-only Xcode files, increments the patch version in `package.json`, `package-lock.json`, and `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` inside `homebridge-christie-projector.xcodeproj/project.pbxproj`, recompiles `dist/`, and stages `package.json`, `package-lock.json`, and `dist/`.
+* **`pre-commit`:** Automatically unstages local-only Xcode files, increments the patch version in `package.json` and `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` inside `homebridge-christie-projector.xcodeproj/project.pbxproj`, recompiles `dist/`, and stages `package.json` and `dist/`.
 * **`post-commit`:** Ensures partial/IDE commits (e.g., Xcode Source Control UI) include the bumped version files and creates/updates the local `vX.Y.Z` tag.
 * **`pre-push`:** Verifies that `HEAD` has an incremented version relative to the remote branch before pushing.
 * **Bypass bumping when needed** (e.g., amending or keeping an explicit version):
@@ -172,14 +172,14 @@ This repository uses local hooks (`pre-commit`, `post-commit`, `pre-push`, insta
   3. Every subsequent push to `main` publishes automatically with SLSA provenance attestation (allow ~2–3 minutes for npm's CDN to propagate `latest`).
 * **Do not** add a second unconditional `npm version patch` step in CI while local `pre-commit` hooks are active, or every commit will be double-bumped.
 
-### Publishing to npm & `homebridge/verified` Checklist
-1. Inspect what will be included in the npm tarball (`package.json` `files` allowlist includes only `dist`, `config.schema.json`, `LICENSE`, `README.md`, and `package.json`):
+### Publishing to npm & `homebridge/plugins` Checklist
+1. Inspect what will be included in the npm tarball (`package.json` `files` allowlist includes only `dist`, `config.schema.json`, `CHANGELOG.md`, `LICENSE`, `README.md`, and `package.json`):
    ```bash
    npm pack --dry-run
    ```
 2. Run `npm test` and confirm clean `git status`.
 3. Push to `main` to trigger automated OIDC publishing (after the initial manual publish + Trusted Publisher setup).
-4. Before submitting or updating `github.com/homebridge/verified`:
+4. Before submitting or updating `github.com/homebridge/plugins`:
    * Published publicly on npm with `"homebridge-plugin"` in `package.json` `keywords`.
    * Valid `config.schema.json` at root, `pluginAlias` matching `src/settings.ts`, and zero slider fields.
    * Child Bridge safe when the projector is in standby, cooling down, or offline.

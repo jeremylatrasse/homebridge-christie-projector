@@ -2,6 +2,10 @@
 
 All notable changes to `homebridge-christie-projector` are documented in this file.
 
+## [1.0.14] - 2026-12-13
+
+- **Homebridge Verified Readiness:** Added an early `config` null/object guard in `ChristieProjectorPlatform` constructor, aligned `README.md` / `config.schema.json` / `MAINTAINING.md` documentation, and expanded CI testing to Node `22`, `24`, and `26`.
+
 ## [1.0.13] - 2026-12-09
 
 - **Reliable macOS / Multi-Homed Wake-on-LAN:** Upgraded `sendWakeOnLan()` with `resolveWolTargets()` and `computeIpv4BroadcastAddress()` to send a 3-round magic packet burst across ports `9` and `7` bound to each active IPv4 interface's directed subnet broadcast address (plus limited-broadcast fallbacks).

@@ -124,7 +124,7 @@ Configure using the Homebridge Config UI X form or add the platform to your `con
 | `host` | string | **Required** | 4-octet IPv4 address or hostname of the Christie projector. |
 | `port` | integer | `3002` | Christie Serial-over-Ethernet TCP port (`1`–`65535`). |
 | `pollInterval` | integer | `10` | Polling interval in seconds (`2`–`300`) for `(PWR?)`, `(SHU?)`, `(SIN?)`, and `(FRZ?)`. |
-| `cooldownGraceSeconds` | integer | `60` | Grace window in seconds (`5`–`300`) preventing HomeKit state snap-back during warmup or cooldown. |
+| `cooldownGraceSeconds` | integer | `60` | Grace window in seconds (`0`–`900`) preventing HomeKit state snap-back during warmup or cooldown. |
 | `treatCode10AsOn` | boolean | `true` | Treats `(PWR!10)` as Power ON outside an active power-off cooldown window. |
 | `mac` | string | Optional | Projector MAC address to send a Wake-on-LAN magic packet when powering on. |
 | `inputCommandType` | string | `SIN` | Default input selection command (`SIN`, `SIN+MAIN`, or `CHA`). |

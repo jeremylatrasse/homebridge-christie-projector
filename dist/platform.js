@@ -93,14 +93,20 @@ class ChristieProjectorPlatform {
     accessories = [];
     clients = new Map();
     ownedExternalUuids = new Set();
-    normalizedConfig;
-    registeredPlatformName;
+    normalizedConfig = {
+        name: 'Christie Projector',
+        devices: [],
+    };
+    registeredPlatformName = settings_1.PLATFORM_NAME;
     constructor(log, config, api) {
         this.log = log;
         this.config = config;
         this.api = api;
         this.Service = this.api.hap.Service;
         this.Characteristic = this.api.hap.Characteristic;
+        if (!config || typeof config !== 'object') {
+            return;
+        }
         this.normalizedConfig = normalizePlatformConfig(this.config);
         this.registeredPlatformName = this.config.platform
             ? String(this.config.platform).split('.').pop() || settings_1.PLATFORM_NAME

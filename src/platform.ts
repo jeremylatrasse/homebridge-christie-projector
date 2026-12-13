@@ -125,8 +125,11 @@ export class ChristieProjectorPlatform implements DynamicPlatformPlugin {
   public readonly accessories: PlatformAccessory[] = [];
   private readonly clients: Map<string, ChristieClient> = new Map();
   private readonly ownedExternalUuids = new Set<string>();
-  private readonly normalizedConfig: NormalizedChristiePlatformConfig;
-  private readonly registeredPlatformName: string;
+  private readonly normalizedConfig: NormalizedChristiePlatformConfig = {
+    name: 'Christie Projector',
+    devices: [],
+  };
+  private readonly registeredPlatformName: string = PLATFORM_NAME;
 
   constructor(
     public readonly log: Logger,
@@ -135,6 +138,11 @@ export class ChristieProjectorPlatform implements DynamicPlatformPlugin {
   ) {
     this.Service = this.api.hap.Service;
     this.Characteristic = this.api.hap.Characteristic;
+
+    if (!config || typeof config !== 'object') {
+      return;
+    }
+
     this.normalizedConfig = normalizePlatformConfig(this.config);
     this.registeredPlatformName = this.config.platform
       ? String(this.config.platform).split('.').pop() || PLATFORM_NAME

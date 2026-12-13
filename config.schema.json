@@ -61,7 +61,7 @@
               "x-schema-form": {
                 "type": "number"
               },
-              "description": "Interval in seconds to poll power `(PWR?)`, shutter `(SHU?)`, and input `(SIN?)` state."
+              "description": "Interval in seconds to poll power `(PWR?)`, shutter `(SHU?)`, input `(SIN?)`, and freeze `(FRZ?)` state."
             },
             "cooldownGraceSeconds": {
               "title": "Cooldown / Warm-Up Duration (Seconds)",
