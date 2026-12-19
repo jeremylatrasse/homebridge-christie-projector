@@ -1,5 +1,6 @@
 # homebridge-christie-projector
 
+[![verified-by-homebridge](https://badgen.net/badge/homebridge/verified/purple)](https://github.com/homebridge/plugins)
 [![Homebridge](https://img.shields.io/badge/homebridge-plugin-blueviolet?style=flat-square)](https://homebridge.io)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=flat-square)](https://opensource.org/licenses/Apache-2.0)
 
