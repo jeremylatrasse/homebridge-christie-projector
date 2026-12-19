@@ -2,6 +2,11 @@
 
 All notable changes to `homebridge-christie-projector` are documented in this file.
 
+## [1.0.15] - 2026-12-19
+
+- **Socket Teardown Hardening:** Added a no-op `'error'` listener after `sock.removeAllListeners()` in `ChristieClient.disconnect()` so late socket errors during the 150ms `sock.end()` teardown window cannot crash the process.
+- **Startup Power State Probe:** `ChristieClient.start()` now queries `(PWR?)` once at startup (after accessory listeners are attached in `ChristieProjectorPlatform.discoverDevices()`) so HomeKit immediately reflects a projector that is already powered on after a Homebridge restart.
+
 ## [1.0.14] - 2026-12-13
 
 - **Homebridge Verified Readiness:** Added an early `config` null/object guard in `ChristieProjectorPlatform` constructor, aligned `README.md` / `config.schema.json` / `MAINTAINING.md` documentation, and expanded CI testing to Node `22`, `24`, and `26`.

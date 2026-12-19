@@ -299,7 +299,33 @@ class ChristieClient extends node_events_1.EventEmitter {
     }
     start() {
         this.isDestroyed = false;
-        // Heartbeat probing only begins once an ON command is sent
+        // Query projector state once at startup so HomeKit reflects actual hardware state
+        // without starting continuous heartbeat probing if the projector is off/standby.
+        queueMicrotask(() => {
+            void this.probeInitialState();
+        });
+    }
+    async probeInitialState() {
+        if (this.isDestroyed ||
+            this.heartbeatActive ||
+            this.socket ||
+            this.isConnecting ||
+            this.powerTransitionTarget === true) {
+            return;
+        }
+        try {
+            const response = await this.sendOneShot(this.config.stateCommand);
+            if (this.isDestroyed || !response) {
+                return;
+            }
+            this.handleIncomingData(response);
+            if (this.state.power && !this.heartbeatActive) {
+                this.beginHeartbeatProbing();
+            }
+        }
+        catch {
+            // Projector may be powered off / unreachable at startup; heartbeat probing remains inactive until ON.
+        }
     }
     stop() {
         this.isDestroyed = true;
@@ -570,6 +596,7 @@ class ChristieClient extends node_events_1.EventEmitter {
             this.socket = null;
             try {
                 sock.removeAllListeners();
+                sock.on('error', () => { });
                 if (!wasConnecting && !sock.destroyed && sock.writable) {
                     sock.end();
                     const forceDestroy = setTimeout(() => {

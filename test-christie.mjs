@@ -1139,4 +1139,37 @@ console.log('✓ Homebridge 2.5.1 & Node 26 compatibility checks passed');
 }
 console.log('✓ Subnet-aware Wake-on-LAN broadcast burst tests passed');
 
+// 18. Startup state probe checks (client.start() queries (PWR?) once at startup)
+{
+  const probeCommands = [];
+  const probeServer = net.createServer((socket) => {
+    socket.on('data', (chunk) => {
+      const text = chunk.toString('utf8');
+      probeCommands.push(text);
+      if (text.includes('(PWR?)')) {
+        socket.write('(PWR!001 "On")\r\n');
+      }
+    });
+  });
+  await new Promise((resolve) => probeServer.listen(0, '127.0.0.1', resolve));
+  const probePort = probeServer.address().port;
+
+  const probeClient = new ChristieClient(
+    { host: '127.0.0.1', port: probePort, pollInterval: 60 },
+    mockLog,
+  );
+  const powerChanges = [];
+  probeClient.on('powerChange', (val) => powerChanges.push(val));
+  probeClient.start();
+
+  await new Promise((resolve) => setTimeout(resolve, 150));
+  assert.ok(probeCommands.join('').includes('(PWR?)'), 'start() must probe (PWR?) at startup');
+  assert.strictEqual(probeClient.state.power, true);
+  assert.deepStrictEqual(powerChanges, [true]);
+
+  probeClient.stop();
+  await new Promise((resolve) => probeServer.close(resolve));
+}
+console.log('✓ Startup state probe tests passed');
+
 console.log('\n🎉 All Christie Projector plugin tests passed!');

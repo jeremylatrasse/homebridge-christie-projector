@@ -134,6 +134,7 @@ export declare class ChristieClient extends EventEmitter {
     state: ChristieState;
     constructor(config: ChristieClientConfig, log: LoggerLike);
     start(): void;
+    private probeInitialState;
     stop(): void;
     restart(): void;
     private clearTimers;

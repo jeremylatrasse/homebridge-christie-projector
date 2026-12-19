@@ -290,7 +290,6 @@ export class ChristieProjectorPlatform implements DynamicPlatformPlugin {
       );
 
       this.clients.set(`${device.host.toLowerCase()}:${port}`, client);
-      client.start();
 
       // Publish 1 unified external Television/Projector accessory containing the Projector,
       // named Input Sources, and optional Shutter/Freeze/OSD/PIP/Lens/Pattern switches.
@@ -308,6 +307,7 @@ export class ChristieProjectorPlatform implements DynamicPlatformPlugin {
 
       this.log.info(`Publishing Christie Projector accessory: ${deviceName} (${device.host}:${port})`);
       accessoriesToPublish.push(accessory);
+      client.start();
     }
 
     if (accessoriesToPublish.length > 0) {
